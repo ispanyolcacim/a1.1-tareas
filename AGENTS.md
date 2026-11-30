@@ -52,3 +52,7 @@ Explicit user instruction, 15 November 2026: use the approved colors AND design 
 ## Required student and teacher portal registration
 
 User instruction, 15 November 2026: every new classroom activity must be registered and verified in BOTH the student portal's lesson-note mapping and the encrypted teacher portal catalog. This applies at every level. Updating an existing activity at its current URL is reflected by both portals' existing links; adding a new lesson requires updating both indexes explicitly. Treat portal registration as part of completing the activity, and do not claim automatic discovery. Preserve the teacher password and encrypted catalog, merge the new lesson without removing other entries, and publish only the re-encrypted teacher panel. Verify the correct level, lesson and clean activity URL in both portals before reporting completion.
+
+## A1.1 H6 split homework assignments
+
+User instruction, 30 November 2026: A1.1 lessons 21–22 and 23–24 each use two independently submitted homework parts. Match the existing Sheets headers exactly: `H6 – 21-22.Ders (1. KISIM)`, `H6 – 21-22.Ders (2. KISIM)`, `H6 – 23-24.Ders (1. KISIM)`, and `H6 – 23-24.Ders (2. KISIM)`. In the classroom homework panel, student portal, and encrypted teacher catalog, link both existing part files separately. Preserve the original question bank and each part's actual question count and score scale; never send a combined score to either column. When preparing the 23–24 classroom activity, verify its existing two homework files before publication.
