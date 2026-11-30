@@ -77,10 +77,7 @@ button{font:inherit}
   <div class="notice"><strong>📌 Çalışma sırası:</strong><br>
   1. Videoyu dinleyin.<br>
   2. 50 boşluğu elle doldurun.<br>
-  3. Cevaplarınızı kontrol edin.<br>
-  4. Doğru metni okuyun.<br>
-  5. Cümle cümle analizi inceleyin.<br>
-  6. En son ödevi teslim edin.</div>
+  3. «Etkinliğimi tamamladım» butonuna basın. Puanınız otomatik gönderilir ve doğru-yanlışlarınızı hemen görürsünüz.<br>4. İsterseniz doğru metni ve analizi inceleyin.</div>
 
   <div class="notice">💡 Aksan işaretleri değerlendirmede sorun oluşturmaz. Örneğin <strong>espanola</strong> yazarsanız <strong>española</strong> olarak kabul edilir. Büyük/küçük harf farkı da dikkate alınmaz.</div>
 
@@ -132,7 +129,7 @@ button{font:inherit}
     </div>
 
     <div class="action-row">
-      <button id="checkBtn" class="btn check">✅ 50 Cevabı Kontrol Et</button>
+      <button id="checkBtn" class="btn check">✅ Etkinliğimi tamamladım · Dinleme sonucumu Hazel Hoca’ya teslim et ve doğru-yanlışlarımı göster</button>
     </div>
 
     <div id="scorebox" class="scorebox">
@@ -140,7 +137,7 @@ button{font:inherit}
       <div id="scoredetail"></div>
     </div>
 
-    <div id="review" class="review">
+    <div id="submitArea" class="submit-area" style="display:none"><div id="submitted" class="oknote" role="status" aria-live="polite"></div><button id="submitBtn" class="submit" type="button" hidden>↻ Puanı yeniden gönder</button></div><div id="review" class="review">
       <div class="section-title">📝 Düzeltilmesi Gereken Boşluklar</div>
       <div id="reviewItems"></div>
     </div>
@@ -305,14 +302,10 @@ Me gusta saltar. Me gusta tocar la flauta, pero es un poco difícil. También me
       <div class="gram">🧠 <strong>Analiz:</strong> «A ti» vurgulu kişi ifadesidir; buna karşılık dolaylı nesne zamiri «te» kullanılır: «¿Qué te gusta?»</div>
     </div>
       <div class="oknote"><strong>✅ Analiz tamamlandı.</strong><br>Artık ödevinizi teslim edebilirsiniz.</div>
-      <button id="analysisDoneBtn" class="primary">✅ Analizi İnceledim · Teslim Bölümünü Aç</button>
+      <button id="analysisDoneBtn" class="primary">✅ Analizi inceledim · Sonucuma dön</button>
     </div>
 
-    <div id="submitArea" class="submit-area">
-      <div class="notice"><strong>📤 Son adım:</strong> Sonucunuzu Google Sheets'e kaydetmek için aşağıdaki butona basın.<br><strong>Kayıt sütunu:</strong> 29-30.Ders (Dinleme)</div>
-      <button id="submitBtn" class="submit">✅ Ödev Sonucumu Gönder</button>
-      <div id="submitted" class="oknote"></div>
-    </div>
+    
   </div>
 </section>
 
@@ -406,6 +399,8 @@ document.getElementById("checkBtn").addEventListener("click", () => {
     items.innerHTML = "<div class='oknote'>🎉 Tebrikler! 50 boşluğun tamamı doğru.</div>";
   }
   review.style.display = "block";
+  document.getElementById("submitArea").style.display = "block";
+  submitResult();
   document.getElementById("correctAction").style.display = "flex";
   setTimeout(()=>document.getElementById("scorebox").scrollIntoView({behavior:"smooth", block:"start"}),100);
 });
@@ -429,8 +424,11 @@ document.getElementById("analysisDoneBtn").addEventListener("click", () => {
   document.getElementById("submitArea").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
-document.getElementById("submitBtn").addEventListener("click", () => {
-  if (submitted || !checked) return;
+let sending = false;
+document.getElementById("submitBtn").addEventListener("click", submitResult);
+async function submitResult() {
+  if (submitted || !checked || sending) return;
+  sending = true;
 
   const wrongCount = 50 - correctCount;
   const payload = {
@@ -451,18 +449,18 @@ document.getElementById("submitBtn").addEventListener("click", () => {
 
   const url = SCRIPT_URL + "?data=" + encodeURIComponent(JSON.stringify(payload));
 
-  // Eski çalışan A1.1 ödevlerindeki gibi iki gönderim yolu birlikte kullanılır.
-  const img = new Image();
-  img.src = url;
-
-  fetch(url, {method:"GET", mode:"no-cors"})
-    .then(() => submittedOk())
-    .catch(() => submittedOk());
-
-  setTimeout(() => {
-    if (!submitted) submittedOk();
-  }, 4000);
-});
+  const status = document.getElementById("submitted");
+  btn.hidden = true;
+  status.style.display = "block";
+  status.textContent = "📤 Sonucunuz gönderiliyor…";
+  try {
+    await fetch(url, {method:"GET", mode:"no-cors", cache:"no-store"});
+    submittedOk();
+  } catch (error) {
+    status.textContent = "⚠️ Bağlantı nedeniyle puan gönderilemedi. Aşağıdaki butonla tekrar deneyin.";
+    btn.hidden = false; btn.disabled = false; btn.textContent = "↻ Puanı yeniden gönder";
+  } finally { sending = false; }
+}
 
 function submittedOk() {
   if (submitted) return;
@@ -473,7 +471,7 @@ function submittedOk() {
   d.style.display = "block";
   const now = new Date();
   d.innerHTML =
-    "<strong>✅ Ödeviniz gönderildi!</strong><br><br>" +
+    "<strong>📤 Puanınız gönderildi. Kaydı Ödev Takip Merkezi’nden kontrol edebilirsiniz.</strong><br><br>" +
     "✅ " + score + "/100<br>" +
     "✓" + correctCount + " ✗" + (50-correctCount) + "<br>" +
     now.toLocaleDateString("tr-TR") + "<br>" +
