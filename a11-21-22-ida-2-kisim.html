@@ -208,7 +208,7 @@ Anne + Baba = Los padres.</div>
     <div style="text-align:center">
       <div class="res-pill">6. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (21-22. DERS)</div>
     </div>
-    <div class="res-title">İSİMLERİN CİNSİYETİ VE ÇOĞUL YAPI + HAY</div>
+    <div class="res-title">2. KISIM · ÇOĞUL YAPI + HAY</div>
     <div class="res-score"><span id="resScore">0</span>/50</div>
     <div class="res-stats">
       <span class="res-stat" style="background:#e6f9f0;color:#2e9e6b" id="resOk"></span>
@@ -522,7 +522,7 @@ function renderQ(){
   var i=state.cur;var q=Q[i];
   // Gramatik özet butonu 1-60 arası göster
   var gw=document.getElementById('gramBtnWrap');
-  if(i<60){
+  if(i+50<60){
     gw.innerHTML='<button class="btn-gram" onclick="openGram()">📖 Gramatik Özet Hatırlatması İçin Tıklayabilirsin</button>';
   } else {
     gw.innerHTML='';
@@ -533,7 +533,7 @@ function renderQ(){
   var cls='fill-input'+(done?(state.scores[i]?' correct':' wrong'):'');
 
   var html='';
-  var badge=i<30?'BELİRLİ ARTİKEL: EL / LA':(i<60?'ÇOĞUL YAPI':'HAY İLE ÇEVİRİ');
+  var badge=i+50<30?'BELİRLİ ARTİKEL: EL / LA':(i+50<60?'ÇOĞUL YAPI':'HAY İLE ÇEVİRİ');
   html+='<span class="q-badge">'+badge+'</span>';
   html+='<div class="q-text">'+esc(q.q)+'</div>';
   html+='<div class="fill-wrap">';
