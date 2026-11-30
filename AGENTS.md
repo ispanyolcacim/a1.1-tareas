@@ -60,3 +60,7 @@ User instruction, 30 November 2026: A1.1 lessons 21–22 and 23–24 each use tw
 ## Dictation submission policy
 
 User instruction, 30 November 2026: For A1.1 dictation homework, students type the heard Spanish text inside the homework page; automatically calculate the score and submit it to the exact existing Google Sheets homework column. Do not send the dictation text or score by email, and do not add EmailJS or other email submission mechanisms to new dictations. For 25–26, preserve the two independent keys `H7 – 25-26.Ders` (50 questions, 2 points each) and `25-26 Dictado` (100-point automatic scoring). Do not post synthetic student results to the production sheet when testing. Treat punctuation and capitalization as non-scoring, preserve Spanish accents and ñ; report missing, extra and incorrect words.
+
+## Teacher panel visual consistency (all levels)
+
+User instruction, 30 November 2026: Every lesson in the teacher panel must be a single standard lesson card matching the existing 1+2, 3+4, 5+6 and 7+8 cards. Do not render separate homework buttons or homework wrappers under the teacher-panel lesson cards for any level. Homework links must remain in each classroom activity's homework dialog and in the student portal's homework tracker. Preserve the authenticated encrypted teacher catalog, all other lesson entries and the current student tracking system. For new entries use the standard lesson card renderer and verify the lesson URL in both portals.
