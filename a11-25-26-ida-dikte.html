@@ -157,8 +157,7 @@ textarea{min-height:330px;resize:vertical;padding:1rem;font-size:1rem;line-heigh
       <div class="result-info" id="scoreInfo"></div>
 
       <div class="status-grid">
-        <div id="sheetStatus" class="status pending">⏳ Google Sheets'e kaydediliyor...</div>
-        <div id="emailStatus" class="status pending">⏳ Yazınız e-posta ile gönderiliyor...</div>
+        <div id="sheetStatus" class="status pending">⏳ Google Sheets’e kaydediliyor...</div><button id="retrySheet" type="button" class="btn btn-main" hidden onclick="this.hidden=true;submitHomework()">Puanı yeniden gönder</button>
       </div>
 
       <div class="answer-box">
@@ -188,7 +187,6 @@ textarea{min-height:330px;resize:vertical;padding:1rem;font-size:1rem;line-heigh
 </div>
 
 <script src="https://w.soundcloud.com/player/api.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <script>
 /* =========================
    AYARLAR
@@ -197,9 +195,6 @@ var SCRIPT_URL='https://script.google.com/macros/s/AKfycbyq_OLfdF0_TmRKszWrb9U5m
 var ODEV_ADI='25-26 Dictado'; // Google Sheets'teki sütun adıyla birebir aynı
 var GROUP='A1.1';
 
-emailjs.init('xNYEbUQNiWJPvbyoJ');
-var EMAILJS_SERVICE='service_4ee1wh7';
-var EMAILJS_TEMPLATE='template_xjyyxhf';
 
 var CORRECT_TEXT='En mi casa, todos tenemos rutinas diferentes. Yo me despierto a las seis, me levanto y me visto rápido. Mi hermano se queda en la cama hasta tarde y siempre se ducha en cinco minutos. Mi madre se maquilla antes de ir al trabajo y mi padre se afeita mientras escucha la radio. Por la noche, yo me relajo viendo series, pero mi hermana se acuesta temprano porque tiene que madrugar. Todos tenemos rutinas diferentes, pero nos gusta vivir juntos.';
 
@@ -268,7 +263,7 @@ function updateCount(){
 }
 
 function tokenize(text){
-  return (text.toLowerCase().match(/[a-záéíóúüñ]+/g)||[]);
+  return (text.normalize('NFC').toLowerCase().match(/[a-záéíóúüñ]+/g)||[]);
 }
 
 /* Kelime bazlı Levenshtein mesafesi:
@@ -294,10 +289,17 @@ function calculateScore(userText){
   var expected=tokenize(CORRECT_TEXT);
   var actual=tokenize(userText);
   var distance=wordDistance(expected,actual);
-  var base=Math.max(expected.length,actual.length,1);
+  var base=Math.max(expected.length,1);
   var accuracy=Math.max(0,1-distance/base);
   var score=Math.round(accuracy*100);
-  return {score:score,errors:distance,expectedWords:expected.length,actualWords:actual.length};
+  // Find actual matching words in an optimal edit alignment (not expected minus all errors).
+  var m=expected.length,n=actual.length,dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(var i=0;i<=m;i++)dp[i][0]=i;
+  for(var j=0;j<=n;j++)dp[0][j]=j;
+  for(var i=1;i<=m;i++)for(var j=1;j<=n;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(expected[i-1]===actual[j-1]?0:1));
+  var correct=0,i=m,j=n;
+  while(i||j){if(i&&j&&expected[i-1]===actual[j-1]&&dp[i][j]===dp[i-1][j-1]){correct++;i--;j--;}else if(i&&j&&dp[i][j]===dp[i-1][j-1]+1){i--;j--;}else if(i&&dp[i][j]===dp[i-1][j]+1)i--;else j--;}
+  return {score:score,errors:distance,correct:correct,expectedWords:expected.length,actualWords:actual.length};
 }
 
 function confirmSubmit(){
@@ -322,7 +324,7 @@ async function submitHomework(){
   var r=calculateScore(text);
   var now=new Date();
   var dateOnly=now.toLocaleDateString('tr-TR');
-  var fullDate=dateOnly+' '+now.toLocaleTimeString('tr-TR');
+  
 
   document.getElementById('resultStudent').textContent='👤 '+student+' · A1.1 · H7 25-26. Ders';
   document.getElementById('scoreNum').textContent=r.score;
@@ -338,7 +340,7 @@ async function submitHomework(){
     odev:ODEV_ADI,
     grup:GROUP,
     puan:r.score,
-    dogru:Math.max(0,r.expectedWords-r.errors),
+    dogru:r.correct,
     yanlis:r.errors,
     tarih:dateOnly
   });
@@ -349,34 +351,17 @@ async function submitHomework(){
     body:'data='+encodeURIComponent(payload)
   }).then(function(){
     sheetStatus.className='status ok';
-    sheetStatus.textContent='✅ Google Sheets: '+ODEV_ADI+' → '+r.score+'/100';
+    sheetStatus.textContent='📤 Puan gönderildi: '+ODEV_ADI+' → '+r.score+'/100. Ödev Takip Merkezi’nden kaydınızı kontrol edin.';
     return true;
   }).catch(function(err){
     console.error(err);
     sheetStatus.className='status err';
-    sheetStatus.textContent='⚠️ Google Sheets kaydı başarısız.';
+    sheetStatus.textContent='⚠️ Puan gönderilemedi. Bağlantınızı kontrol edip aşağıdaki butonla tekrar deneyin.';
+    document.getElementById('retrySheet').hidden=false;
     return false;
   });
 
-  // 2) EMAILJS
-  var emailStatus=document.getElementById('emailStatus');
-  var emailPromise=emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{
-    student_name:student,
-    lesson:'A1.1 – H7 25-26. Ders – Dictado | Puan: '+r.score+'/100',
-    submit_date:fullDate,
-    writing_text:'PUAN: '+r.score+'/100\n\nÖĞRENCİNİN DİKTE METNİ:\n'+text+'\n\n---\nBeklenen kelime: '+r.expectedWords+' | Yazılan kelime: '+r.actualWords+' | Fark/Hata: '+r.errors
-  }).then(function(){
-    emailStatus.className='status ok';
-    emailStatus.textContent='✅ Dikte metni ve puan e-posta ile gönderildi.';
-    return true;
-  }).catch(function(err){
-    console.error(err);
-    emailStatus.className='status err';
-    emailStatus.textContent='⚠️ E-posta gönderilemedi. Sayfayı kapatmadan tekrar deneyin.';
-    return false;
-  });
-
-  await Promise.all([sheetPromise,emailPromise]);
+  await sheetPromise;
   isSubmitting=false;
 }
 </script>
