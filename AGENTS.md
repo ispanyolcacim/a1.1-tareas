@@ -56,3 +56,7 @@ User instruction, 15 November 2026: every new classroom activity must be registe
 ## A1.1 H6 split homework assignments
 
 User instruction, 30 November 2026: A1.1 lessons 21–22 and 23–24 each use two independently submitted homework parts. Match the existing Sheets headers exactly: `H6 – 21-22.Ders (1. KISIM)`, `H6 – 21-22.Ders (2. KISIM)`, `H6 – 23-24.Ders (1. KISIM)`, and `H6 – 23-24.Ders (2. KISIM)`. In the classroom homework panel, student portal, and encrypted teacher catalog, link both existing part files separately. Preserve the original question bank and each part's actual question count and score scale; never send a combined score to either column. When preparing the 23–24 classroom activity, verify its existing two homework files before publication.
+
+## Dictation submission policy
+
+User instruction, 30 November 2026: For A1.1 dictation homework, students type the heard Spanish text inside the homework page; automatically calculate the score and submit it to the exact existing Google Sheets homework column. Do not send the dictation text or score by email, and do not add EmailJS or other email submission mechanisms to new dictations. For 25–26, preserve the two independent keys `H7 – 25-26.Ders` (50 questions, 2 points each) and `25-26 Dictado` (100-point automatic scoring). Do not post synthetic student results to the production sheet when testing. Treat punctuation and capitalization as non-scoring, preserve Spanish accents and ñ; report missing, extra and incorrect words.
