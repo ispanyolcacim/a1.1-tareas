@@ -95,7 +95,6 @@ select:focus{border-color:#6c4eb8}
 .diff-legend span{display:inline-flex;align-items:center;gap:.3rem}
 .diff-legend i{width:.7rem;height:.7rem;border-radius:3px;display:inline-block}
 .dict-score{text-align:center;font-size:2.4rem;font-weight:800;color:#6c4eb8;margin:.4rem 0 1rem}
-.email-status{font-size:.78rem;color:#888;margin-bottom:1rem;text-align:center;min-height:1.1em}
 @media(max-width:480px){.card{padding:1.25rem}.res-score{font-size:2.8rem}}
 </style>
 <script src="student-roster.js" defer></script>
@@ -114,8 +113,8 @@ select:focus{border-color:#6c4eb8}
 </aside>
 
     <div class="week-pill">4. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (15-16. DERS)</div>
-    <div class="intro-title">DİKTE + DİNLEME ÇALIŞMASI</div>
-    <div class="intro-sub">Parça 1: Dikte (50 puan) &middot; Parça 2: Dinleme, 7 soru (50 puan) &middot; Toplam 100 puan</div>
+    <div class="intro-title">DİNLEME + DİKTE ÇALIŞMASI</div>
+    <div class="intro-sub">Parça 1: Dinleme, 7 soru (50 puan) &middot; Parça 2: Dikte (50 puan) &middot; Toplam 100 puan</div>
     <div class="intro-teacher">@ispanyolcacim &bull; Profe Hazel</div>
     <select id="introName">
       <option value="">-- Adınızı Seçin --</option>
@@ -133,17 +132,46 @@ select:focus{border-color:#6c4eb8}
     <button class="btn-start" onclick="startHomework()">Ödeve Başla</button>
   </div>
 
-  <!-- PART 1: DICTADO -->
+  <!-- PART 1: LISTENING -->
+  <div id="quizScreen" class="screen">
+  <header class="a11-lesson-banner">
+    <span class="a11-lesson-icon" aria-hidden="true">📘</span>
+    <div>
+      <h2>Dinleme ve Dikte</h2>
+      <p>Comprensión auditiva y dictado · A1.1 Ödevi (15–16. Ders)</p>
+    </div>
+  </header>
+    <span class="q-badge">PARÇA 1 &middot; DİNLEME</span>
+    <div class="video-wrap">
+      <iframe src="https://player.vimeo.com/video/204783795" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="quiz-header">
+      <span class="quiz-student" id="quizStudentName"></span>
+      <button class="btn-finish a11-finish" onclick="confirmFinish()">Dinlemeyi Bitir →</button>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="q-meta">
+      <span id="qMeta">Soru 1 / 7</span>
+      <span><span class="cnt cnt-ok" id="cntOk">0 Doğru</span>&nbsp;<span class="cnt cnt-err" id="cntErr">0 Yanlış</span></span>
+    </div>
+    <div id="qCard"></div>
+    <div class="nav">
+      <button class="btn-back" id="btnBack" onclick="goBack()" disabled>Geri</button>
+      <button class="btn-next" id="btnNext" onclick="goNext()" disabled>İleri</button>
+    </div>
+  </div>
+
+  <!-- PART 2: DICTADO -->
   <div id="dictadoScreen" class="screen">
   <header class="a11-lesson-banner">
     <span class="a11-lesson-icon" aria-hidden="true">📘</span>
     <div>
-      <h2>Dikte ve Dinleme</h2>
-      <p>Dictado y comprensión auditiva · A1.1 Ödevi (15–16. Ders)</p>
+      <h2>Dinleme ve Dikte</h2>
+      <p>Comprensión auditiva y dictado · A1.1 Ödevi (15–16. Ders)</p>
     </div>
   </header>
     <div class="week-pill">4. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (15-16. DERS)</div>
-    <span class="q-badge">PARÇA 1 &middot; DİKTE</span>
+    <span class="q-badge">PARÇA 2 &middot; DİKTE</span>
     <div class="q-help">Aşağıdaki ses kaydını dinleyip duyduğunuz İspanyolca metni kutuya yazın. Kayıt sizin için 0:38 - 7:42 arası dinletilecektir. İstediğiniz kadar tekrar dinleyebilirsiniz.</div>
     <div class="sc-wrap">
       <iframe id="scPlayer" width="100%" height="166" scrolling="no" frameborder="no"
@@ -155,7 +183,7 @@ select:focus{border-color:#6c4eb8}
       <button class="secondary" onclick="pauseDictado()">⏸ Duraklat</button>
     </div>
     <textarea class="dict-textarea" id="dictadoInput" placeholder="Duyduğunuz metni buraya yazın..."></textarea>
-    <button class="btn-continue" onclick="confirmDictadoSubmit()">Dikteyi Tamamla</button>
+    <button class="btn-continue" onclick="confirmDictadoSubmit()">Dikteyi Tamamla ve Sonucumu Gör</button>
   </div>
 
   <!-- DICTADO REVIEW -->
@@ -176,37 +204,8 @@ select:focus{border-color:#6c4eb8}
       <div class="diff-title">SİZİN YAZDIĞINIZ</div>
       <div id="studentTextDisplay"></div>
     </div>
-    <div class="email-status" id="emailStatus"></div>
-    <button class="btn-continue" onclick="goToPart2()">Parça 2'ye Geç (Dinleme) →</button>
-  </div>
-
-  <!-- PART 2: LISTENING -->
-  <div id="quizScreen" class="screen">
-  <header class="a11-lesson-banner">
-    <span class="a11-lesson-icon" aria-hidden="true">📘</span>
-    <div>
-      <h2>Dikte ve Dinleme</h2>
-      <p>Dictado y comprensión auditiva · A1.1 Ödevi (15–16. Ders)</p>
-    </div>
-  </header>
-    <span class="q-badge">PARÇA 2 &middot; DİNLEME</span>
-    <div class="video-wrap">
-      <iframe src="https://player.vimeo.com/video/204783795" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-    </div>
-    <div class="quiz-header">
-      <span class="quiz-student" id="quizStudentName"></span>
-      <button class="btn-finish a11-finish" onclick="confirmFinish()">🏁 Bitir</button>
-    </div>
-    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-    <div class="q-meta">
-      <span id="qMeta">Soru 1 / 7</span>
-      <span><span class="cnt cnt-ok" id="cntOk">0 Doğru</span>&nbsp;<span class="cnt cnt-err" id="cntErr">0 Yanlış</span></span>
-    </div>
-    <div id="qCard"></div>
-    <div class="nav">
-      <button class="btn-back" id="btnBack" onclick="goBack()" disabled>Geri</button>
-      <button class="btn-next" id="btnNext" onclick="goNext()" disabled>İleri</button>
-    </div>
+    <p class="q-help">Dikte puanınız otomatik hesaplandı. Doğru metni ve kendi yazdıklarınızı karşılaştırabilirsiniz.</p>
+    <button class="btn-continue" onclick="showResult()">Genel Sonucumu Gör →</button>
   </div>
 
   <!-- RESULT -->
@@ -215,11 +214,11 @@ select:focus{border-color:#6c4eb8}
     <div style="text-align:center">
       <div class="res-pill">4. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (15-16. DERS)</div>
     </div>
-    <div class="res-title">DİKTE + DİNLEME ÇALIŞMASI</div>
+    <div class="res-title">DİNLEME + DİKTE ÇALIŞMASI</div>
     <div class="res-score"><span id="resScore">0</span>/100</div>
     <div class="res-breakdown">
-      <span class="res-stat" id="resDictScore"></span>
       <span class="res-stat" id="resListenScore"></span>
+      <span class="res-stat" id="resDictScore"></span>
     </div>
     <div class="res-note" id="resNote"></div>
     <div class="term-note">
@@ -260,17 +259,11 @@ select:focus{border-color:#6c4eb8}
   </div>
 </div>
 <script src="https://w.soundcloud.com/player/api.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 /* ---------- CONFIG ---------- */
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbyq_OLfdF0_TmRKszWrb9U5mydRjsfwadjqsPBFinCAvlmzN7LPJ-92EumF3-PMJu8D-Q/exec';
 var ODEV_ADI='H4 – 15-16 Dictado';
 var GROUPS={'Ali Ceylan': 'A1.1', 'Beyza Nur Yuksel': 'A1.1', 'Aysen Gurkan': 'A1.1', 'Defne Ozer': 'A1.1', 'Defne Sonmez': 'A1.1', 'Ece Utkan': 'A1.1', 'Melisa Tuncer': 'A1.1', 'Sude Selen Ulker': 'A1.1', 'Sule Soylemez Gul': 'A1.1', 'Yelda Yilmaz': 'A1.1'};
-
-var EMAILJS_PUBLIC_KEY='xNYEbUQNiWJPvbyoJ';
-var EMAILJS_SERVICE_ID='service_4ee1wh7';
-var EMAILJS_TEMPLATE_ID='template_xjyyxhf';
-var TEACHER_EMAIL='ispanyolcacim@gmail.com';
 
 var DICT_START_MS=38000;   /* 0:38 */
 var DICT_END_MS=462000;    /* 7:42 */
@@ -287,7 +280,7 @@ var Q=[
 {"q":"7. ¿Cómo es Julián?","o":["Es una persona muy parecida a Francisco y bastante tímida.","Es una persona seria, antipática y poco inteligente.","Es diferente a Francisco, lo apoya y es muy inteligente.","Es una persona deportista que no ayuda mucho a Francisco."],"a":2,"exp":"Doğru cevap: C\n📝 Türkçe açıklama:\nFrancisco, Julián için birkaç önemli özellik söylüyor:\n“Es una persona muy diferente a mí.”\n→ Benden çok farklı bir insan.\n“Me apoya en cualquier circunstancia.”\n→ Her koşulda beni destekliyor.\n“Es una persona muy inteligente y aprendo mucho de él.”\n→ Çok zeki bir insan ve ondan çok şey öğreniyorum.\nBu yüzden en kapsamlı ve doğru seçenek C şıkkıdır."}
 ];
 
-var state={cur:0,answered:[],scores:[],okCount:0,errCount:0,name:'',dictadoScore:0,listeningScore:0,total:0,dictadoText:''};
+var state={cur:0,answered:[],scores:[],okCount:0,errCount:0,name:'',dictadoScore:0,listeningScore:0,total:0,dictadoText:'',listeningFinished:false,dictadoFinished:false};
 
 /* ---------- INIT LIBRARIES ---------- */
 var scWidget=null;
@@ -306,10 +299,6 @@ function initSoundCloud(){
   });
 }
 window.addEventListener('load',initSoundCloud);
-
-try{
-  if(window.emailjs){emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});}
-}catch(e){}
 
 function playDictado(){
   if(!scWidget)return;
@@ -330,7 +319,8 @@ function startHomework(){
   document.getElementById('resName2').value=name;
   document.getElementById('quizStudentName').textContent=name;
   document.getElementById('introScreen').style.display='none';
-  document.getElementById('dictadoScreen').style.display='block';
+  document.getElementById('quizScreen').style.display='block';
+  renderQ();
 }
 function syncResName(){
   document.getElementById('resName').value=document.getElementById('resName2').value;
@@ -391,6 +381,7 @@ function confirmDictadoSubmit(){
   openConfirmDialog(msg,finalizeDictado);
 }
 function finalizeDictado(){
+  if(!state.listeningFinished||state.dictadoFinished)return;
   var studentText=document.getElementById('dictadoInput').value;
   state.dictadoText=studentText;
 
@@ -407,7 +398,8 @@ function finalizeDictado(){
   document.getElementById('dictScoreVal').textContent=score;
 
   renderDiff(refRaw,result.matchedA,stuRaw,result.matchedB);
-  sendDictadoEmail(studentText,score);
+  pauseDictado();
+  state.dictadoFinished=true;
 
   document.getElementById('dictadoScreen').style.display='none';
   document.getElementById('dictadoReviewScreen').style.display='block';
@@ -431,35 +423,18 @@ function renderDiff(refRaw,matchedA,stuRaw,matchedB){
   }
   document.getElementById('studentTextDisplay').innerHTML=stuHtml;
 }
-function sendDictadoEmail(text,score){
-  var elStatus=document.getElementById('emailStatus');
-  if(!window.emailjs){
-    elStatus.textContent='Mail servisine ulaşılamadı (emailjs yüklenemedi).';
-    return;
-  }
-  elStatus.textContent='Dikte metniniz öğretmeninize mail olarak gönderiliyor...';
-  var writingBlock=text.trim()
-    +'\n\n---\nOtomatik Hesaplanan Dikte Puanı: '+score+'/50'
-    +'\n\nDoğru Metin:\n'+REFERENCE_TEXT;
-  emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
-    student_name:state.name,
-    name:state.name,
-    lesson:ODEV_ADI,
-    submit_date:new Date().toLocaleDateString('tr-TR'),
-    writing_text:writingBlock
-  }).then(function(){
-    elStatus.textContent='✓ Dikte metniniz öğretmeninize mail olarak iletildi.';
-  }).catch(function(err){
-    elStatus.textContent='Mail gönderilemedi: '+(err&&err.text?err.text:'bağlantı hatası');
-  });
-}
-function goToPart2(){
-  document.getElementById('dictadoReviewScreen').style.display='none';
-  document.getElementById('quizScreen').style.display='block';
-  renderQ();
+function goToDictado(){
+  if(state.listeningFinished)return;
+  state.listeningFinished=true;
+  state.listeningScore=Q.length?Math.round(state.okCount/Q.length*50):0;
+  var frame=document.querySelector('#quizScreen .video-wrap iframe');
+  if(frame&&frame.contentWindow)frame.contentWindow.postMessage(JSON.stringify({method:'pause'}),'https://player.vimeo.com');
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('dictadoScreen').style.display='block';
+  window.scrollTo(0,0);
 }
 
-/* ---------- PART 2: LISTENING QUIZ ---------- */
+/* ---------- PART 1: LISTENING QUIZ ---------- */
 function esc(s){
   if(!s)return'';
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
@@ -490,6 +465,7 @@ function renderQ(){
   document.getElementById('cntErr').textContent=state.errCount+' Yanlış';
 }
 function checkAns(j){
+  if(state.listeningFinished)return;
   var i=state.cur;
   if(state.answered[i]!==undefined)return;
   var q=Q[i];state.answered[i]=j;
@@ -504,12 +480,14 @@ function confirmFinish(){
   var unanswered=Q.length-answered;
   var msg='Toplam '+Q.length+' sorudan '+answered+' tanesini cevapladınız.';
   if(unanswered>0)msg+='\n\n'+unanswered+' soru cevapsız kalacak (0 puan).';
-  msg+='\n\nTesti bitirmek istediğinize emin misiniz?';
-  openConfirmDialog(msg,showResult);
+  msg+='\n\nDinleme bölümünü bitirip dikteye geçmek istediğinize emin misiniz?';
+  openConfirmDialog(msg,goToDictado);
 }
 
 /* ---------- RESULT ---------- */
 function showResult(){
+  if(!state.listeningFinished||!state.dictadoFinished)return;
+  document.getElementById('dictadoReviewScreen').style.display='none';
   document.getElementById('quizScreen').style.display='none';
   document.getElementById('resultScreen').style.display='block';
 
@@ -524,13 +502,13 @@ function showResult(){
   document.getElementById('resScore').textContent=total;
   document.getElementById('resDictScore').textContent='Dikte: '+state.dictadoScore+'/50';
   document.getElementById('resListenScore').textContent='Dinleme: '+listeningScore+'/50 ('+state.okCount+'/'+Q.length+')';
-  document.getElementById('resNote').textContent='Toplam puanınız dikte ve dinleme bölümlerinin toplamıdır.';
+  document.getElementById('resNote').textContent='Toplam puanınız dinleme ve dikte bölümlerinin toplamıdır.';
 
   var rev=document.getElementById('reviewList');
   var L=['A','B','C','D'];var html2='';
   for(var i=0;i<Q.length;i++){
     var ans=state.answered[i];
-    if(ans===undefined||ans===Q[i].a)continue;
+    if(ans===Q[i].a)continue;
     var q=Q[i];
     html2+='<div class="rev-item">';
     html2+='<div class="rev-q">'+esc(q.q)+'</div>';
@@ -546,6 +524,7 @@ function toggleReview(){
   rv.style.display=(rv.style.display==='flex'?'none':'flex');
 }
 function submitResult(){
+  if(!state.listeningFinished||!state.dictadoFinished)return;
   var name=document.getElementById('resName').value;
   if(!name){alert('Lütfen adınızı seçin.');return;}
   var grup=GROUPS[name]||'A1.1';
