@@ -1349,9 +1349,9 @@ function buildResultScreen(){
   var horaWrong=Object.keys(horaResults).length-horaCorrect;
   var totalCorrect=fillCorrect+horaCorrect;
   var totalWrong=fillWrong+horaWrong;
-  var score=totalCorrect; // 100 üzerinden
+  var score=totalCorrect*2; // 100 üzerinden
   document.getElementById('resultStudentName').textContent=selectedStudent+' ('+selectedGroup+')';
-  document.getElementById('resultScore').textContent=score+' / 50';
+  document.getElementById('resultScore').textContent=score+' / 100';
   document.getElementById('resultScoreSub').textContent=
     totalCorrect+' doğru / '+totalWrong+' yanlış — ('+fillCorrect+' posesivos + '+horaCorrect+' saat)';
   document.getElementById('statCorrect').textContent=totalCorrect;
@@ -1425,7 +1425,7 @@ function submitHomework(){
     dogru:totalCorrect,
     yanlis:(50-totalCorrect),
     toplam:50,
-    puan:totalCorrect,
+    puan:totalCorrect*2,
     tip:'test',
     tarih:new Date().toLocaleString('tr-TR')
   };
@@ -1439,16 +1439,16 @@ function submitHomework(){
   var img = new Image();
   img.src = getUrl;
   fetch(getUrl, {method:'GET', mode:'no-cors'})
-    .then(function(){ showSubmitted(totalCorrect); })
-    .catch(function(){ showSubmitted(totalCorrect); });
-  setTimeout(function(){ if(!submitted) showSubmitted(totalCorrect); },4000);
+    .then(function(){ showSubmitted(totalCorrect*2); })
+    .catch(function(){ showSubmitted(totalCorrect*2); });
+  setTimeout(function(){ if(!submitted) showSubmitted(totalCorrect*2); },4000);
 }
 function showSubmitted(score){
   if(submitted) return; submitted=true;
   document.getElementById('submitWarning').style.display='none';
   document.getElementById('submitBtn').style.display='none';
   var m=document.getElementById('submittedMsg'); m.style.display='block';
-  m.textContent='✅ Ödeviniz teslim edildi! Teşekkürler, '+selectedStudent+'! Puanınız: '+score+'/50';
+  m.textContent='✅ Ödeviniz teslim edildi! Teşekkürler, '+selectedStudent+'! Puanınız: '+score+'/100';
 }
 
 // ============================================================
