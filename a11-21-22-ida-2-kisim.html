@@ -209,7 +209,7 @@ Anne + Baba = Los padres.</div>
       <div class="res-pill">6. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (21-22. DERS)</div>
     </div>
     <div class="res-title">2. KISIM · ÇOĞUL YAPI + HAY</div>
-    <div class="res-score"><span id="resScore">0</span>/50</div>
+    <div class="res-score"><span id="resScore">0</span>/100</div>
     <div class="res-stats">
       <span class="res-stat" style="background:#e6f9f0;color:#2e9e6b" id="resOk"></span>
       <span class="res-stat" style="background:#fde8e8;color:#d94040" id="resErr"></span>
@@ -598,10 +598,10 @@ function showResult(){
   document.getElementById('quizScreen').style.display='none';
   document.getElementById('resultScreen').style.display='block';
   var total=0;for(var i=0;i<Q.length;i++)total+=(state.scores[i]||0);
-  document.getElementById('resScore').textContent=total;
+  document.getElementById('resScore').textContent=total*2;
   document.getElementById('resOk').textContent=state.okCount+' Doğru';
   document.getElementById('resErr').textContent=state.errCount+' Yanlış';
-  document.getElementById('resNote').textContent='50 sorudan '+state.okCount+' tanesi doğru (her soru 1 puan)';
+  document.getElementById('resNote').textContent='50 sorudan '+state.okCount+' tanesi doğru (her soru 2 puan)';
   var html2='';
   for(var i=0;i<Q.length;i++){
     if(!state.checked[i]||state.scores[i]===1)continue;
@@ -625,7 +625,7 @@ function submitResult(){
   if(!name){alert('Lütfen adınızı seçin.');return;}
   var total=0;for(var i=0;i<Q.length;i++)total+=(state.scores[i]||0);
   var grup=GROUPS[name]||'A1.1';
-  var payload=JSON.stringify({ogrenci:name,odev:ODEV_ADI,grup:grup,puan:total,dogru:state.okCount,yanlis:state.errCount,tarih:new Date().toLocaleDateString('tr-TR')});
+  var payload=JSON.stringify({ogrenci:name,odev:ODEV_ADI,grup:grup,puan:total*2,dogru:state.okCount,yanlis:state.errCount,tarih:new Date().toLocaleDateString('tr-TR')});
   var msgEl=document.getElementById('submitMsg');
   document.getElementById('submitWarning').style.display='none';
   msgEl.style.display='block';
@@ -635,7 +635,7 @@ function submitResult(){
   fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(payload)})
   .then(function(){
     msgEl.style.background='#e6f9f0';msgEl.style.color='#1a5c3a';msgEl.style.border='1px solid #b8f0d8';
-    msgEl.textContent=name+' öğrencisinin "'+ODEV_ADI+'" ödevi teslim edildi. Puan: '+total+'/50.';
+    msgEl.textContent=name+' öğrencisinin "'+ODEV_ADI+'" ödevi teslim edildi. Puan: '+(total*2)+'/100.';
   })
   .catch(function(err){
     msgEl.style.background='#fde8e8';msgEl.style.color='#8b1a1a';msgEl.style.border='1px solid #d94040';
