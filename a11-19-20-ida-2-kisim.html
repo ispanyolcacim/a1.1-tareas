@@ -148,7 +148,7 @@ select:focus{border-color:#6c4eb8}
       <div class="res-pill">5. HAFTA ÖDEVİ &nbsp;|&nbsp; A1.1 (19-20. DERS)</div>
     </div>
     <div class="res-title">ESTAR SER TENER FİİLLERİ</div>
-    <div class="res-score"><span id="resScore">0</span>/50</div>
+    <div class="res-score"><span id="resScore">0</span>/100</div>
     <div class="res-stats">
       <span class="res-stat" style="background:#e6f9f0;color:#2e9e6b" id="resOk"></span>
       <span class="res-stat" style="background:#fde8e8;color:#d94040" id="resErr"></span>
@@ -441,10 +441,10 @@ function showResult(){
   document.getElementById('quizScreen').style.display='none';
   document.getElementById('resultScreen').style.display='block';
   var total=0;for(var i=0;i<Q.length;i++){total+=(state.scores[i]||0);}
-  document.getElementById('resScore').textContent=total;
+  document.getElementById('resScore').textContent=total*2;
   document.getElementById('resOk').textContent=state.okCount+' Do\u011fru';
   document.getElementById('resErr').textContent=state.errCount+' Yanl\u0131\u015f';
-  document.getElementById('resNote').textContent='50 sorudan '+state.okCount+' tanesi do\u011fru (her soru 1 puan)';
+  document.getElementById('resNote').textContent='50 sorudan '+state.okCount+' tanesi do\u011fru (her soru 2 puan)';
   var L=['A','B','C','D'];var html2='';
   for(var i=0;i<Q.length;i++){
     var q=Q[i];var wrong=false;
@@ -479,7 +479,7 @@ function submitResult(){
   var grup=GROUPS[name]||'A1.1';
   var jsonPayload=JSON.stringify({
     ogrenci:name,odev:ODEV_ADI,grup:grup,
-    puan:total,dogru:state.okCount,yanlis:state.errCount,
+    puan:total*2,dogru:state.okCount,yanlis:state.errCount,
     tarih:new Date().toLocaleDateString('tr-TR')
   });
   document.getElementById('submitWarning').style.display='none';
@@ -500,7 +500,7 @@ function submitResult(){
     msgEl.style.background='#e6f9f0';
     msgEl.style.color='#1a5c3a';
     msgEl.style.border='1px solid #b8f0d8';
-    msgEl.textContent=name+' \u00f6\u011frencisinin "\u201c'+ODEV_ADI+'\u201d \u00f6devi teslim edildi. Puan: '+total+'/50.';
+    msgEl.textContent=name+' \u00f6\u011frencisinin "\u201c'+ODEV_ADI+'\u201d \u00f6devi teslim edildi. Puan: '+(total*2)+'/100.';
   })
   .catch(function(err){
     msgEl.style.background='#fde8e8';
